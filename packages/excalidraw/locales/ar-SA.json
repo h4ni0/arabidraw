@@ -26,6 +26,7 @@
     "changeBackground": "تغيير لون الخلفية",
     "fill": "التعبئة",
     "strokeWidth": "سُمك الخط",
+    "pressureSensitivity": "حساسية الضغط",
     "strokeStyle": "نمط الخط",
     "strokeStyle_solid": "متصل",
     "strokeStyle_dashed": "متقطع",

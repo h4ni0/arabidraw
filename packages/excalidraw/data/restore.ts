@@ -496,6 +496,9 @@ export const restoreElement = (
       return restoreElementWithProperties(element, {
         points,
         simulatePressure: element.simulatePressure,
+        ...(typeof element.pressureSensitivity === "boolean" && {
+          pressureSensitivity: element.pressureSensitivity,
+        }),
         pressures,
       });
     }

@@ -44,6 +44,7 @@ import {
 } from "@excalidraw/element";
 
 import {
+  isFreeDrawElement,
   isArrowElement,
   isBoundToContainer,
   isElbowArrow,
@@ -87,6 +88,7 @@ import { ColorPicker } from "../components/ColorPicker/ColorPicker";
 import { FontPicker } from "../components/FontPicker/FontPicker";
 import { IconPicker } from "../components/IconPicker";
 import { Range } from "../components/Range";
+import { Switch } from "../components/Switch";
 import {
   ArrowheadArrowIcon,
   ArrowheadBarIcon,
@@ -562,51 +564,117 @@ export const actionChangeStrokeWidth = register<
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     };
   },
-  PanelComponent: ({ elements, appState, updateData, app, data }) => (
-    <fieldset>
-      <legend>{t("labels.strokeWidth")}</legend>
-      <div className="buttonList">
-        <RadioSelection
-          group="stroke-width"
-          options={[
-            {
-              value: STROKE_WIDTH.extraThin,
-              text: t("labels.extraThin"),
-              icon: StrokeWidthExtraThinIcon,
-              testId: "strokeWidth-extraThin",
-            },
-            {
-              value: STROKE_WIDTH.thin,
-              text: t("labels.thin"),
-              icon: StrokeWidthBaseIcon,
-              testId: "strokeWidth-thin",
-            },
-            {
-              value: STROKE_WIDTH.bold,
-              text: t("labels.bold"),
-              icon: StrokeWidthBoldIcon,
-              testId: "strokeWidth-bold",
-            },
-            {
-              value: STROKE_WIDTH.extraBold,
-              text: t("labels.extraBold"),
-              icon: StrokeWidthExtraBoldIcon,
-              testId: "strokeWidth-extraBold",
-            },
-          ]}
-          value={getFormValue(
-            elements,
-            app,
-            (element) => element.strokeWidth,
-            (element) => element.hasOwnProperty("strokeWidth"),
-            (hasSelection) =>
-              hasSelection ? null : appState.currentItemStrokeWidth,
-          )}
-          onChange={(value) => updateData(value)}
+  PanelComponent: ({ elements, appState, updateData, app }) => {
+    const strokeWidth = getFormValue(
+      elements,
+      app,
+      (element) => element.strokeWidth,
+      (element) => element.hasOwnProperty("strokeWidth"),
+      (hasSelection) => (hasSelection ? null : appState.currentItemStrokeWidth),
+    );
+    const targetElements = getTargetElements(arrayToMap(elements), appState);
+    const isPen =
+      appState.activeTool.type === "freedraw" ||
+      (targetElements.length > 0 && targetElements.every(isFreeDrawElement));
+
+    return (
+      <fieldset>
+        <legend>{t("labels.strokeWidth")}</legend>
+        <div className="buttonList">
+          <RadioSelection
+            group="stroke-width"
+            options={[
+              {
+                value: STROKE_WIDTH.extraThin,
+                text: t("labels.extraThin"),
+                icon: StrokeWidthExtraThinIcon,
+                testId: "strokeWidth-extraThin",
+              },
+              {
+                value: STROKE_WIDTH.thin,
+                text: t("labels.thin"),
+                icon: StrokeWidthBaseIcon,
+                testId: "strokeWidth-thin",
+              },
+              {
+                value: STROKE_WIDTH.bold,
+                text: t("labels.bold"),
+                icon: StrokeWidthBoldIcon,
+                testId: "strokeWidth-bold",
+              },
+              {
+                value: STROKE_WIDTH.extraBold,
+                text: t("labels.extraBold"),
+                icon: StrokeWidthExtraBoldIcon,
+                testId: "strokeWidth-extraBold",
+              },
+            ]}
+            value={strokeWidth}
+            onChange={(value) => updateData(value)}
+          />
+        </div>
+        {isPen && (
+          <div className="pen-stroke-width-slider">
+            <Range
+              label={
+                <span className="visually-hidden">
+                  {t("labels.strokeWidth")}
+                </span>
+              }
+              value={strokeWidth ?? appState.currentItemStrokeWidth}
+              hasCommonValue={strokeWidth !== null}
+              min={0.1}
+              max={Math.max(
+                STROKE_WIDTH.extraBold,
+                strokeWidth ?? appState.currentItemStrokeWidth,
+              )}
+              step={0.1}
+              onChange={updateData}
+              testId="pen-stroke-width"
+            />
+          </div>
+        )}
+      </fieldset>
+    );
+  },
+});
+
+export const actionChangePressureSensitivity = register<boolean>({
+  name: "changePressureSensitivity",
+  label: "labels.pressureSensitivity",
+  trackEvent: false,
+  perform: (elements, appState, value) => ({
+    elements: changeProperty(elements, appState, (element) =>
+      isFreeDrawElement(element)
+        ? newElementWith(element, { pressureSensitivity: value })
+        : element,
+    ),
+    appState: { ...appState, currentItemPressureSensitivity: value },
+    captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+  }),
+  PanelComponent: ({ elements, appState, app, updateData }) => {
+    const pressureSensitivity = getFormValue(
+      elements,
+      app,
+      (element) =>
+        isFreeDrawElement(element)
+          ? element.pressureSensitivity !== false
+          : null,
+      isFreeDrawElement,
+      (hasSelection) =>
+        hasSelection ? null : appState.currentItemPressureSensitivity,
+    );
+    return (
+      <label className="pressure-sensitivity-toggle">
+        <span>{t("labels.pressureSensitivity")}</span>
+        <Switch
+          name="pressureSensitivity"
+          checked={pressureSensitivity ?? false}
+          onChange={updateData}
         />
-      </div>
-    </fieldset>
-  ),
+      </label>
+    );
+  },
 });
 
 export const actionChangeSloppiness = register<ExcalidrawElement["roughness"]>({

@@ -66,6 +66,7 @@ export type ActionName =
   | "changeBackgroundColor"
   | "changeFillStyle"
   | "changeStrokeWidth"
+  | "changePressureSensitivity"
   | "changeStrokeShape"
   | "changeSloppiness"
   | "changeStrokeStyle"

@@ -166,6 +166,23 @@ body.excalidraw-cursor-resize * {
       display: block;
     }
 
+    .pen-stroke-width-slider {
+      margin-top: 0.75rem;
+    }
+
+    .pressure-sensitivity-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-primary-color);
+
+      .Switch {
+        flex-shrink: 0;
+      }
+    }
+
     .control-label input {
       display: block;
       width: 100%;

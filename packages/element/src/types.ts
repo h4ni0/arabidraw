@@ -390,6 +390,8 @@ export type ExcalidrawFreeDrawElement = _ExcalidrawElementBase &
     points: readonly LocalPoint[];
     pressures: readonly number[];
     simulatePressure: boolean;
+    /** Missing on older drawings, which use pressure sensitivity. */
+    pressureSensitivity?: boolean;
   }>;
 
 export type FileId = string & { _brand: "FileId" };
